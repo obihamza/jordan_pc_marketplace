@@ -27,7 +27,7 @@
 <div class="card mb-4">
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-sm-3">Owner</dt><dd class="col-sm-9">{{ $seller->user?->name }}</dd>
+            <dt class="col-sm-3">Owner</dt><dd class="col-sm-9">{{ $seller->user->displayName() }}</dd>
             @if($canEdit)
                 <dt class="col-sm-3">National ID</dt><dd class="col-sm-9">{{ $seller->national_id }}</dd>
                 <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@include('partials.status-badge', ['status' => $seller->verification_status])</dd>

@@ -79,7 +79,11 @@ class SellerController extends Controller
         ];
 
         if ($me->isAdmin()) {
-            $rules['user_id'] = 'required|exists:users,id|unique:sellers,user_id';
+            $rules['user_id'] = [
+                'required',
+                Rule::exists('users', 'id')->whereNull('deleted_at')->where('is_admin', false),
+                'unique:sellers,user_id',
+            ];
         }
 
         $validated = $request->validate($rules);

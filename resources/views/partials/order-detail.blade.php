@@ -68,7 +68,7 @@
                     @include('partials.status-badge', ['status' => $order->payment?->payment_status])
                 </div>
                 @if(! $isMyOrder)
-                    <div class="mb-2"><span class="text-muted">Buyer:</span> {{ $order->user?->name }}</div>
+                    <div class="mb-2"><span class="text-muted">Buyer:</span> {{ $order->user->displayName() }}</div>
                 @endif
                 <div class="mb-2"><span class="text-muted">Placed:</span> {{ $order->created_at?->format('Y-m-d H:i') }}</div>
                 <div><span class="text-muted">Ship to:</span> {{ $order->shipping_address }}</div>

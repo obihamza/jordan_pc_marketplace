@@ -15,6 +15,14 @@
         ])
     @endisset
 
+    @if($seller && $isAdminForm)
+        <div class="mb-3">
+            <label class="form-label">Owner</label>
+            <input type="text" class="form-control" value="{{ $seller->user->displayName() }} ({{ $seller->user->email }})" disabled>
+            <div class="form-text">The owner of a seller profile can't be changed.</div>
+        </div>
+    @endif
+
     @include('partials.forms.input', ['name' => 'official_name', 'label' => 'Official (shop) name', 'required' => true, 'value' => $seller?->official_name])
     @include('partials.forms.input', ['name' => 'national_id', 'label' => 'National ID number', 'required' => true, 'value' => $seller?->national_id])
 

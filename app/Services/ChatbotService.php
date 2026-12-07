@@ -46,7 +46,7 @@ class ChatbotService
         }
 
         $models = array_values(array_unique(array_filter([
-            config('chatbot.model') ?: 'gemini-3.6-flash',
+            config('chatbot.model') ?: 'gemini-3.5-flash-lite',
             ...array_map('trim', explode(',', (string) config('chatbot.fallback_models'))),
         ])));
 

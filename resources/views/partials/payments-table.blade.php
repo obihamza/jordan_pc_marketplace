@@ -15,7 +15,7 @@
                 @forelse($payments as $payment)
                     <tr>
                         <td><a href="{{ route('orders.show', $payment->order) }}" class="text-decoration-none">{{ $payment->order->order_number }}</a></td>
-                        @if($canUpdate ?? false)<td>{{ $payment->order->user?->name }}</td>@endif
+                        @if($canUpdate ?? false)<td>{{ $payment->order->user->displayName() }}</td>@endif
                         <td>{{ ucwords(str_replace('_', ' ', $payment->payment_method)) }}</td>
                         <td>{{ number_format($payment->amount_jod, 2) }} JOD</td>
                         <td>@include('partials.status-badge', ['status' => $payment->payment_status])</td>

@@ -78,7 +78,7 @@ class AdminDashboardApiController extends Controller
         return response()->json(['data' => $orders->map(fn (Order $o) => [
             'id' => $o->id,
             'order_number' => $o->order_number,
-            'buyer' => $o->user?->name,
+            'buyer' => $o->user?->displayName(),
             'total' => (float) $o->total_amount,
             'status' => $o->order_status,
             'created_at' => $o->created_at?->toIso8601String(),

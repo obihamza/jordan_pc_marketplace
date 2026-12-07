@@ -36,6 +36,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function displayName(): string
+    {
+        return $this->name.($this->trashed() ? ' (deleted account)' : '');
+    }
+
     public function avatarUrl(): ?string
     {
         if (! $this->user_img) {

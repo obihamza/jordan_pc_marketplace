@@ -15,7 +15,7 @@
                 @forelse($sellers as $seller)
                     <tr>
                         <td><a href="{{ route('sellers.show', $seller) }}" class="fw-semibold text-decoration-none">{{ $seller->official_name }}</a></td>
-                        <td>{{ $seller->user?->name }}</td>
+                        <td>{{ $seller->user->displayName() }}</td>
                         @if($isAdmin)
                             <td>{{ $seller->national_id }}</td>
                             <td>@include('partials.status-badge', ['status' => $seller->verification_status])</td>

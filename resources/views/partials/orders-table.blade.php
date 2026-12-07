@@ -16,7 +16,7 @@
                 @forelse($orders as $order)
                     <tr>
                         <td><a href="{{ route('orders.show', $order) }}" class="fw-semibold text-decoration-none">{{ $order->order_number }}</a></td>
-                        @if($showBuyer ?? false)<td>{{ $order->user?->name }}</td>@endif
+                        @if($showBuyer ?? false)<td>{{ $order->user->displayName() }}</td>@endif
                         <td>{{ $order->created_at?->format('Y-m-d H:i') }}</td>
                         <td>{{ number_format($order->total_amount, 2) }} JOD</td>
                         <td>@include('partials.status-badge', ['status' => $order->order_status])</td>

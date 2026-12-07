@@ -5,9 +5,9 @@ return [
 
     'api_key' => env('CHATBOT_API_KEY'),
 
-    'model' => env('CHATBOT_MODEL', 'gemini-3.6-flash'),
+    'model' => env('CHATBOT_MODEL', 'gemini-3.5-flash-lite'),
 
-    'fallback_models' => env('CHATBOT_FALLBACK_MODELS', 'gemini-3.5-flash,gemini-2.5-flash'),
+    'fallback_models' => env('CHATBOT_FALLBACK_MODELS', 'gemini-3.1-flash-lite,gemini-3.6-flash'),
 
     'thinking' => env('CHATBOT_THINKING', 'low'),
 
