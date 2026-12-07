@@ -38,9 +38,9 @@ TXT;
     {
         return <<<'TXT'
 SELLER DASHBOARD GUIDE
-- Sidebar: Dashboard (sales insight and charts), Products, Product images, Orders, Order items, Reviews, Assistant, My profile, View website.
+- Sidebar: Dashboard (sales insight and charts), Products, Orders, Order items, Reviews, Assistant, My profile, View website.
 - Add a product: Products page -> "Add product" opens a pop-up (name, brand, category, price, stock, condition, status, description, photos). A new category can be created from the Products page too.
-- Product photos: click a photo to open its settings and mark it as the primary photo (shown first in the shop) or delete it.
+- Product photos: open a product from the Products page. Its "Pictures" section lets you upload several photos, click a photo to mark it as the primary photo (shown first in the shop), or delete it.
 - Orders to prepare: open Order items, and update each line's status (pending, confirmed, processing, shipped, delivered, cancelled). Cancelled lines are not counted in revenue.
 - Low stock: products with 5 units or fewer are flagged on the dashboard.
 - Reviews of the seller's products are moderated by admins, not by the seller.
@@ -52,7 +52,7 @@ TXT;
     {
         return <<<'TXT'
 ADMIN DASHBOARD GUIDE
-- Sidebar: Dashboard (site-wide insight and charts), Users, Sellers, Categories, Products, Product images, Orders, Order items, Payments, Coupons, Reviews, Assistant, My profile, View website.
+- Sidebar: Dashboard (site-wide insight and charts), Users, Sellers, Categories, Products, Orders, Order items, Payments, Coupons, Reviews, Assistant, My profile, View website.
 - Seller applications: Sellers page shows pending applications; view the ID photo, then approve or reject. A notification bell at the top shows new events (new applications, new reviews).
 - Reviews: pending reviews are approved or rejected from the Reviews page; only approved reviews count in ratings.
 - Coupons, categories, products, orders and payments are managed from their own pages with icon buttons (view, edit, delete). Dangerous actions ask for confirmation in a pop-up.

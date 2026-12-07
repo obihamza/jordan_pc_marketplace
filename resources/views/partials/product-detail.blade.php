@@ -13,7 +13,7 @@
             <img src="{{ $images->first()->url() }}" alt="{{ $product->name }}"
                  class="img-fluid rounded border mb-2 w-100" style="max-height: 380px; object-fit: cover;">
 
-            @if($images->count() > 1)
+            @if(! $canManage && $images->count() > 1)
                 <div class="d-flex flex-wrap gap-2">
                     @foreach($images->skip(1) as $image)
                         <img src="{{ $image->url() }}" alt="" class="rounded border" loading="lazy" decoding="async"
@@ -23,6 +23,67 @@
             @endif
         @else
             <div class="bg-secondary-subtle text-muted d-flex align-items-center justify-content-center rounded" style="height: 300px;">No image</div>
+        @endif
+
+        @if($canManage)
+            <div class="card mt-3" id="pictures">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-images text-orange"></i> Pictures ({{ $images->count() }})</span>
+                    <span class="small text-muted">Click a picture for its settings</span>
+                </div>
+                <div class="card-body">
+                    @if($images->isNotEmpty())
+                        <div class="row g-2 mb-3">
+                            @foreach($images as $image)
+                                @php
+                                    $settingsData = 'data-image-settings data-action="'.e(route('product-images.update', $image)).'" data-src="'.e($image->url()).'" data-product="'.e($product->name).'" data-primary="'.($image->is_primary ? '1' : '0').'"';
+                                @endphp
+                                <div class="col-6 col-sm-4 col-md-6 col-xl-4">
+                                    <div class="jo-pic position-relative">
+                                        <button type="button" class="btn p-0 border-0 bg-transparent w-100" {!! $settingsData !!} title="Picture settings" aria-label="Open picture settings">
+                                            <img src="{{ $image->url() }}" alt="" class="rounded border w-100" loading="lazy" decoding="async">
+                                        </button>
+                                        @if($image->is_primary)
+                                            <span class="badge text-bg-success position-absolute top-0 start-0 m-1">Primary</span>
+                                        @endif
+                                        <div class="position-absolute bottom-0 end-0 m-1 d-flex gap-1">
+                                            <button type="button" class="jo-icon-btn" {!! $settingsData !!} title="Picture settings" aria-label="Picture settings"><i class="bi bi-gear"></i></button>
+                                            @include('partials.delete-button', ['icon' => true, 'action' => route('product-images.destroy', $image), 'label' => 'Delete', 'confirm' => 'Delete this picture?'])
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-muted small">This product has no pictures yet. Upload the first one below.</p>
+                    @endif
+
+                    <form action="{{ route('product-images.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+
+                        <label for="pictureFiles" class="form-label">Add pictures</label>
+                        <input type="file" name="images[]" id="pictureFiles" multiple required accept="image/png,image/jpeg,image/webp"
+                               class="form-control @if($errors->has('images') || $errors->has('images.*')) is-invalid @endif">
+                        @if($errors->has('images') || $errors->has('images.*'))
+                            <div class="invalid-feedback">{{ $errors->first('images') ?: $errors->first('images.*') }}</div>
+                        @endif
+                        <div class="form-text">JPG, PNG or WebP, up to 2 MB each, up to 10 at a time.</div>
+
+                        @if($images->isNotEmpty())
+                            <div class="form-check mt-2">
+                                <input type="hidden" name="is_primary" value="0">
+                                <input class="form-check-input" type="checkbox" name="is_primary" value="1" id="pictureMakePrimary">
+                                <label class="form-check-label" for="pictureMakePrimary">Make the first new picture the primary one</label>
+                            </div>
+                        @endif
+
+                        <button type="submit" class="btn btn-primary btn-sm mt-3"><i class="bi bi-upload"></i> Upload</button>
+                    </form>
+                </div>
+            </div>
+
+            @include('partials.image-settings-modal')
         @endif
     </div>
 
@@ -84,7 +145,6 @@
 
             @if($canManage)
                 <a class="jo-icon-btn" href="{{ route('products.edit', $product) }}" title="Edit" aria-label="Edit"><i class="bi bi-pencil-square"></i></a>
-                <a href="{{ route('product-images.create', ['product_id' => $product->id]) }}" class="btn btn-outline-secondary">Add image</a>
                 @include('partials.delete-button', ['icon' => true, 'action' => route('products.destroy', $product), 'class' => 'btn-outline-danger'])
             @endif
 

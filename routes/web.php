@@ -56,7 +56,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('products', ProductController::class)->except(['index', 'show']);
 
     Route::resource('addresses', AddressController::class)->except(['show']);
-    Route::resource('product-images', ProductImageController::class)->only(['index', 'create', 'store', 'update', 'destroy']);
+    Route::resource('product-images', ProductImageController::class)->only(['store', 'update', 'destroy']);
     Route::resource('carts', CartController::class)->only(['index', 'destroy']);
     Route::resource('cart-items', CartItemController::class)->only(['store', 'update', 'destroy']);
     Route::resource('coupons', CouponController::class);

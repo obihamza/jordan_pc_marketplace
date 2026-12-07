@@ -9,7 +9,6 @@
             ['Sellers', 'sellers.index', 'sellers.*', 'bi-shop'],
             ['Categories', 'categories.index', 'categories.*', 'bi-tags'],
             ['Products', 'products.index', 'products.*', 'bi-box-seam'],
-            ['Product images', 'product-images.index', 'product-images.*', 'bi-images'],
         ],
         'Sales' => [
             ['Orders', 'orders.index', 'orders.*', 'bi-receipt'],

@@ -7,7 +7,6 @@
         ],
         'My shop' => [
             ['My products', 'products.index', ['products.index', 'products.show', 'products.edit'], 'bi-box-seam'],
-            ['Product images', 'product-images.index', 'product-images.*', 'bi-images'],
             ['Sales (order items)', 'order-items.index', 'order-items.*', 'bi-list-check'],
         ],
         'My shopping' => [

@@ -9,47 +9,6 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductImageController extends Controller
 {
-    public function index()
-    {
-        $me = auth()->user();
-
-        if ($me->isAdmin()) {
-            $images = ProductImage::with('product')
-                ->latest()
-                ->paginate(15);
-
-            return view('admin.product-images.index', compact('images'));
-        } elseif ($me->isSeller()) {
-            $images = ProductImage::with('product')
-                ->whereHas('product', function ($query) use ($me) {
-                    $query->where('seller_id', $me->id);
-                })
-                ->latest()
-                ->paginate(15);
-
-            return view('seller.product-images.index', compact('images'));
-        }
-
-        abort(403);
-    }
-
-    public function create()
-    {
-        $me = auth()->user();
-
-        if ($me->isAdmin()) {
-            $products = Product::all();
-
-            return view('admin.product-images.create', compact('products'));
-        } elseif ($me->isSeller()) {
-            $products = Product::where('seller_id', $me->id)->get();
-
-            return view('seller.product-images.create', compact('products'));
-        }
-
-        abort(403);
-    }
-
     public function store(Request $request)
     {
         $me = auth()->user();
@@ -60,8 +19,9 @@ class ProductImageController extends Controller
 
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
-            'image' => 'required|image|max:2048',
-            'is_primary' => 'boolean',
+            'images' => 'required|array|min:1|max:10',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+            'is_primary' => 'nullable|boolean',
         ]);
 
         $product = Product::findOrFail($validated['product_id']);
@@ -70,20 +30,26 @@ class ProductImageController extends Controller
             abort(403);
         }
 
-        $isPrimary = $request->boolean('is_primary');
+        $hadPrimary = $product->images()->where('is_primary', true)->exists();
+        $wantsPrimary = $request->boolean('is_primary') || ! $hadPrimary;
 
-        if ($isPrimary) {
+        if ($wantsPrimary) {
             $product->images()->update(['is_primary' => false]);
         }
 
-        ProductImage::create([
-            'product_id' => $product->id,
-            'image_path' => $request->file('image')->store('products', 'public'),
-            'is_primary' => $isPrimary,
-        ]);
+        foreach ($request->file('images') as $index => $file) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $file->store('products', 'public'),
+                'is_primary' => $wantsPrimary && $index === 0,
+            ]);
+        }
 
-        return redirect()->route('product-images.index')
-            ->with('success', 'Image uploaded successfully!');
+        $count = count($request->file('images'));
+
+        return redirect()->route('products.show', $product)
+            ->withFragment('pictures')
+            ->with('success', $count === 1 ? 'Picture uploaded.' : "{$count} pictures uploaded.");
     }
 
     public function file(ProductImage $productImage)
@@ -97,17 +63,7 @@ class ProductImageController extends Controller
 
     public function update(Request $request, ProductImage $productImage)
     {
-        $me = auth()->user();
-
-        if ($me->isAdmin()) {
-            $productImage = ProductImage::findOrFail($productImage->id);
-        } elseif ($me->isSeller()) {
-            $productImage = ProductImage::whereHas('product', function ($query) use ($me) {
-                $query->where('seller_id', $me->id);
-            })->findOrFail($productImage->id);
-        } else {
-            abort(403);
-        }
+        $productImage = $this->manageable($productImage);
 
         $makePrimary = $request->boolean('is_primary');
 
@@ -130,23 +86,31 @@ class ProductImageController extends Controller
 
     public function destroy(ProductImage $productImage)
     {
+        $productImage = $this->manageable($productImage);
+        $product = $productImage->product;
+        $wasPrimary = $productImage->is_primary;
+
+        Storage::disk('public')->delete($productImage->image_path);
+        $productImage->delete();
+
+        if ($wasPrimary && $product) {
+            $product->images()->orderBy('id')->first()?->update(['is_primary' => true]);
+        }
+
+        return back()->with('danger', 'Picture deleted.');
+    }
+
+    private function manageable(ProductImage $productImage): ProductImage
+    {
         $me = auth()->user();
 
         if ($me->isAdmin()) {
-            $productImage = ProductImage::findOrFail($productImage->id);
-        } elseif ($me->isSeller()) {
-            $productImage = ProductImage::whereHas('product', function ($query) use ($me) {
-                $query->where('seller_id', $me->id);
-            })->findOrFail($productImage->id);
-        } else {
-            abort(403);
+            return ProductImage::findOrFail($productImage->id);
         }
 
-        Storage::disk('public')->delete($productImage->image_path);
+        abort_unless($me->isSeller(), 403);
 
-        $productImage->delete();
-
-        return redirect()->route('product-images.index')
-            ->with('danger', 'Image deleted successfully!');
+        return ProductImage::whereHas('product', fn ($query) => $query->where('seller_id', $me->id))
+            ->findOrFail($productImage->id);
     }
 }
