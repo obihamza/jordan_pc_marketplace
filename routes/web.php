@@ -48,6 +48,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/{id}', [NotificationController::class, 'open'])->name('notifications.open');
 
     Route::get('users/{user}/avatar', [UserController::class, 'avatar'])->name('users.avatar');
+    Route::get('users/deleted', [UserController::class, 'deleted'])->name('users.deleted');
+    Route::patch('users/{id}/restore', [UserController::class, 'restore'])->whereNumber('id')->name('users.restore');
     Route::resource('users', UserController::class);
 
     Route::patch('sellers/{seller}/approve', [SellerController::class, 'approve'])->name('sellers.approve');

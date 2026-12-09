@@ -24,6 +24,29 @@ class UserController extends Controller
         abort(403);
     }
 
+    public function deleted()
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+
+        $users = User::onlyTrashed()
+            ->with(['seller' => fn ($q) => $q->withTrashed()])
+            ->latest('deleted_at')
+            ->paginate(15);
+
+        return view('admin.users.deleted', compact('users'));
+    }
+
+    public function restore(int $id)
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+
+        $user = User::onlyTrashed()->findOrFail($id);
+        $user->restore();
+
+        return redirect()->route('users.deleted')
+            ->with('success', "{$user->name} was restored.");
+    }
+
     public function create()
     {
         $me = auth()->user();

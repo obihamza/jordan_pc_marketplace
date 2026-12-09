@@ -5,6 +5,10 @@
 @section('content')
 @include('partials.page-header', ['title' => 'Users', 'url' => route('users.create'), 'label' => 'New user'])
 
+<div class="mb-3">
+    <a href="{{ route('users.deleted') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-x"></i> Deleted users</a>
+</div>
+
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
