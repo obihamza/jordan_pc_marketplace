@@ -42,6 +42,27 @@ class Order extends Model
         ];
     }
 
+    public function syncStatusFromItems(): void
+    {
+        $statuses = $this->items()->pluck('item_status')->unique()->values();
+
+        if ($statuses->isEmpty()) {
+            return;
+        }
+
+        $active = $statuses->reject(fn ($status) => $status === self::STATUS_CANCELLED)->values();
+
+        $status = match (true) {
+            $active->isEmpty() => self::STATUS_CANCELLED,
+            $active->count() === 1 => $active->first(),
+            default => self::STATUS_PROCESSING,
+        };
+
+        if ($this->order_status !== $status) {
+            $this->update(['order_status' => $status]);
+        }
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class)->withTrashed();

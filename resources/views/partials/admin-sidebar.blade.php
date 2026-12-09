@@ -12,7 +12,6 @@
         ],
         'Sales' => [
             ['Orders', 'orders.index', 'orders.*', 'bi-receipt'],
-            ['Order items', 'order-items.index', 'order-items.*', 'bi-list-check'],
             ['Payments', 'payments.index', 'payments.*', 'bi-credit-card'],
             ['Coupons', 'coupons.index', 'coupons.*', 'bi-ticket-perforated'],
             ['Reviews', 'reviews.index', 'reviews.*', 'bi-star'],

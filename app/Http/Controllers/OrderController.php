@@ -22,27 +22,27 @@ class OrderController extends Controller
         $me = auth()->user();
 
         if ($me->isAdmin()) {
-            $orders = Order::with(['user', 'payment'])
+            $orders = Order::with(['user', 'payment', 'items.seller'])
                 ->latest()
                 ->paginate(15);
 
             return view('admin.orders.index', compact('orders'));
         } elseif ($me->isSeller()) {
-            $sales = Order::with(['user', 'payment'])
+            $sales = Order::with(['user', 'payment', 'items'])
                 ->whereHas('items', function ($query) use ($me) {
                     $query->where('seller_id', $me->id);
                 })
                 ->latest()
                 ->paginate(15, ['*'], 'sales_page');
 
-            $purchases = Order::with('payment')
+            $purchases = Order::with(['payment', 'items'])
                 ->where('user_id', $me->id)
                 ->latest()
                 ->paginate(15, ['*'], 'purchases_page');
 
             return view('seller.orders.index', compact('sales', 'purchases'));
         } else {
-            $orders = Order::with('payment')
+            $orders = Order::with(['payment', 'items'])
                 ->where('user_id', $me->id)
                 ->latest()
                 ->paginate(15);
@@ -195,7 +195,7 @@ class OrderController extends Controller
                     'order',
                     'New order '.$order->order_number,
                     $me->name.' ordered '.$lines->sum('quantity').' of your item(s).',
-                    route('order-items.index', [], false)
+                    route('orders.index', [], false)
                 );
             }
         });
@@ -237,48 +237,32 @@ class OrderController extends Controller
     {
         $me = auth()->user();
 
-        if ($me->isAdmin()) {
-            $order = Order::with('items')->findOrFail($order->id);
+        abort_if($me->isAdmin(), 403, 'Order statuses are updated by the sellers.');
 
-            $validated = $request->validate([
-                'order_status' => 'required|in:pending,confirmed,processing,shipped,delivered,cancelled',
-            ]);
+        $order = Order::with('items')
+            ->where('user_id', $me->id)
+            ->findOrFail($order->id);
 
-            $status = $validated['order_status'];
-        } else {
-            $order = Order::with('items')
-                ->where('user_id', $me->id)
-                ->findOrFail($order->id);
-
-            if ($order->order_status !== 'pending') {
-                abort(403);
-            }
-
-            $status = 'cancelled';
+        if ($order->order_status !== 'pending') {
+            abort(403);
         }
 
-        DB::transaction(function () use ($order, $status) {
-            if ($status === 'cancelled' && $order->order_status !== 'cancelled') {
-                foreach ($order->items as $item) {
-                    $product = Product::withTrashed()->find($item->product_id);
+        DB::transaction(function () use ($order) {
+            foreach ($order->items->where('item_status', '!=', 'cancelled') as $item) {
+                $product = Product::withTrashed()->find($item->product_id);
 
-                    $product?->increment('stock_quantity', $item->quantity);
+                $product?->increment('stock_quantity', $item->quantity);
 
-                    if ($product && $product->listing_status === 'sold') {
-                        $product->update(['listing_status' => 'available']);
-                    }
+                if ($product && $product->listing_status === 'sold') {
+                    $product->update(['listing_status' => 'available']);
                 }
             }
 
-            $order->update(['order_status' => $status]);
-            $order->items()->update(['item_status' => $status]);
+            $order->update(['order_status' => 'cancelled']);
+            $order->items()->update(['item_status' => 'cancelled']);
         });
 
-        return redirect()->route('orders.show', $order)
-            ->with(
-                $status === 'cancelled' ? 'danger' : 'success',
-                $status === 'cancelled' ? 'Order cancelled.' : 'Order updated successfully!'
-            );
+        return redirect()->route('orders.show', $order)->with('danger', 'Order cancelled.');
     }
 
     public function destroy(Order $order)

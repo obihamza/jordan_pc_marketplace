@@ -362,3 +362,7 @@ body { background-color: var(--jo-bg); }
 .jo-avatar-lg { width: 72px; height: 72px; font-size: 1.6rem; }
 
 .jo-pic img { aspect-ratio: 1 / 1; object-fit: cover; }
+
+.jo-items-toggle .bi { display: inline-block; transition: transform .2s; }
+.jo-items-toggle[aria-expanded="true"] .bi { transform: rotate(180deg); }
+.jo-items-row:hover > td { background: transparent; }

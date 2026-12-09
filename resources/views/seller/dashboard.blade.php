@@ -70,7 +70,7 @@
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">Items to prepare</span>
-                <a href="{{ route('order-items.index') }}" class="btn btn-sm btn-outline-secondary">All sales</a>
+                <a href="{{ route('orders.index') }}" class="btn btn-sm btn-outline-secondary">All sales</a>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">

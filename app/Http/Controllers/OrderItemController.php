@@ -3,66 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OrderItemController extends Controller
 {
-    public function index()
-    {
-        $me = auth()->user();
-
-        if ($me->isAdmin()) {
-            $items = OrderItem::with(['order', 'product', 'seller'])
-                ->latest()
-                ->paginate(15);
-
-            return view('admin.order-items.index', compact('items'));
-        } elseif ($me->isSeller()) {
-            $items = OrderItem::with(['order', 'product'])
-                ->where('seller_id', $me->id)
-                ->latest()
-                ->paginate(15, ['*'], 'sold_page');
-
-            $purchasedItems = OrderItem::with(['order', 'product'])
-                ->whereHas('order', function ($query) use ($me) {
-                    $query->where('user_id', $me->id);
-                })
-                ->latest()
-                ->paginate(15, ['*'], 'purchased_page');
-
-            return view('seller.order-items.index', compact('items', 'purchasedItems'));
-        } else {
-            $items = OrderItem::with(['order', 'product'])
-                ->whereHas('order', function ($query) use ($me) {
-                    $query->where('user_id', $me->id);
-                })
-                ->latest()
-                ->paginate(15);
-
-            return view('buyer.order-items.index', compact('items'));
-        }
-    }
-
     public function update(Request $request, OrderItem $orderItem)
     {
         $me = auth()->user();
 
-        if ($me->isAdmin()) {
-            $orderItem = OrderItem::findOrFail($orderItem->id);
-        } elseif ($me->isSeller()) {
-            $orderItem = OrderItem::where('seller_id', $me->id)
-                ->findOrFail($orderItem->id);
-        } else {
-            abort(403);
-        }
+        abort_unless($me->isSeller(), 403);
+
+        $item = OrderItem::where('seller_id', $me->id)->findOrFail($orderItem->id);
 
         $validated = $request->validate([
             'item_status' => 'required|in:pending,confirmed,processing,shipped,delivered,cancelled',
         ]);
 
-        $orderItem->update($validated);
+        $new = $validated['item_status'];
 
-        return redirect()->route('order-items.index')
-            ->with('success', 'Item status updated successfully!');
+        if ($item->item_status === $new) {
+            return back();
+        }
+
+        if ($item->item_status === 'cancelled') {
+            return back()->with('danger', 'A cancelled item can not be changed.');
+        }
+
+        if ($new === 'cancelled' && $item->item_status === 'delivered') {
+            return back()->with('danger', 'A delivered item can not be cancelled.');
+        }
+
+        DB::transaction(function () use ($item, $new) {
+            if ($new === 'cancelled') {
+                $product = Product::withTrashed()->find($item->product_id);
+
+                $product?->increment('stock_quantity', $item->quantity);
+
+                if ($product && $product->listing_status === 'sold') {
+                    $product->update(['listing_status' => 'available']);
+                }
+            }
+
+            $item->update(['item_status' => $new]);
+            $item->order->syncStatusFromItems();
+        });
+
+        return back()->with($new === 'cancelled' ? 'danger' : 'success', $new === 'cancelled' ? 'Item cancelled and returned to stock.' : 'Item status updated.');
     }
 }

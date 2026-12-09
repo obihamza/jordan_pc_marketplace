@@ -68,3 +68,18 @@ Artisan::command('chatbot:test', function () {
 
     return 0;
 })->purpose('Check the connection to Gemini and every chatbot model');
+
+Artisan::command('orders:sync-status', function () {
+    $fixed = 0;
+
+    \App\Models\Order::with('items')->each(function ($order) use (&$fixed) {
+        $before = $order->order_status;
+        $order->syncStatusFromItems();
+
+        if ($order->order_status !== $before) {
+            $fixed++;
+        }
+    });
+
+    $this->info("Done. {$fixed} order(s) updated to match their items.");
+})->purpose('Make every order status match the status of its items');

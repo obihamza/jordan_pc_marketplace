@@ -25,16 +25,7 @@
                                     @include('partials.status-badge', ['status' => $item->item_status])
 
                                     @if($me->isSeller() && $item->seller_id == $me->id)
-                                        <form action="{{ route('order-items.update', $item) }}" method="POST" class="d-flex gap-1 mt-1">
-                                            @csrf
-                                            @method('PUT')
-                                            <select name="item_status" class="form-select form-select-sm">
-                                                @foreach(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'] as $s)
-                                                    <option value="{{ $s }}" @selected($item->item_status === $s)>{{ ucfirst($s) }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button class="btn btn-sm btn-primary">Save</button>
-                                        </form>
+                                        @include('partials.item-status-form', ['item' => $item])
                                     @endif
                                 </td>
                             </tr>
@@ -79,16 +70,7 @@
             <div class="card mb-3">
                 <div class="card-header fw-semibold">Admin</div>
                 <div class="card-body">
-                    <form action="{{ route('orders.update', $order) }}" method="POST" class="d-flex gap-2 mb-3">
-                        @csrf
-                        @method('PUT')
-                        <select name="order_status" class="form-select">
-                            @foreach(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'] as $s)
-                                <option value="{{ $s }}" @selected($order->order_status === $s)>{{ ucfirst($s) }}</option>
-                            @endforeach
-                        </select>
-                        <button class="btn btn-primary">Save</button>
-                    </form>
+                    <p class="text-muted small mb-3">Statuses are updated by the sellers. The order status follows its items automatically.</p>
                     @include('partials.delete-button', ['icon' => true, 'action' => route('orders.destroy', $order), 'label' => 'Delete order'])
                 </div>
             </div>

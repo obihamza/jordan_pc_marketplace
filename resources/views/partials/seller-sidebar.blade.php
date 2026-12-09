@@ -7,12 +7,11 @@
         ],
         'My shop' => [
             ['My products', 'products.index', ['products.index', 'products.show', 'products.edit'], 'bi-box-seam'],
-            ['Sales (order items)', 'order-items.index', 'order-items.*', 'bi-list-check'],
+            ['Orders', 'orders.index', 'orders.*', 'bi-receipt'],
         ],
         'My shopping' => [
             ['Marketplace categories', 'categories.index', 'categories.*', 'bi-tags'],
             ['Cart', 'carts.index', 'carts.*', 'bi-cart3'],
-            ['My orders', 'orders.index', 'orders.*', 'bi-receipt'],
             ['My payments', 'payments.index', 'payments.*', 'bi-credit-card'],
             ['My reviews', 'reviews.index', 'reviews.*', 'bi-star'],
             ['My addresses', 'addresses.index', 'addresses.*', 'bi-geo-alt'],
@@ -32,7 +31,7 @@
 
 <nav class="jo-side-nav" aria-label="Seller menu">
     @if($pendingSales)
-        <a href="{{ route('order-items.index') }}" class="jo-side-alert">
+        <a href="{{ route('orders.index') }}" class="jo-side-alert">
             <i class="bi bi-bag-check-fill fs-4" aria-hidden="true"></i>
             <span>
                 <strong>{{ $pendingSales }} {{ Str::plural('item', $pendingSales) }} to prepare</strong>
@@ -51,7 +50,7 @@
                     <a class="jo-side-link {{ request()->routeIs(...(array) $pattern) ? 'active' : '' }}" href="{{ $modal ? '#' : $routeFor($route) }}"
                        @if($modal) data-bs-toggle="modal" data-bs-target="{{ $modal }}" role="button" @endif>
                         <i class="bi {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
-                        @if($route === 'order-items.index' && $pendingSales)<span class="badge rounded-pill text-bg-warning ms-auto" title="Items waiting to be prepared">{{ $pendingSales }}</span>@endif
+                        @if($route === 'orders.index' && $pendingSales)<span class="badge rounded-pill text-bg-warning ms-auto" title="Items waiting to be prepared">{{ $pendingSales }}</span>@endif
                     </a>
                 </li>
             @endforeach

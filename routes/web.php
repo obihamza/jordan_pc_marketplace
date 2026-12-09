@@ -61,7 +61,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('cart-items', CartItemController::class)->only(['store', 'update', 'destroy']);
     Route::resource('coupons', CouponController::class);
     Route::resource('orders', OrderController::class)->except(['edit']);
-    Route::resource('order-items', OrderItemController::class)->only(['index', 'update']);
+    Route::redirect('order-items', '/orders');
+    Route::resource('order-items', OrderItemController::class)->only(['update']);
     Route::resource('payments', PaymentController::class)->only(['index', 'update']);
     Route::patch('reviews/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
     Route::patch('reviews/{review}/reject', [ReviewController::class, 'reject'])->name('reviews.reject');
