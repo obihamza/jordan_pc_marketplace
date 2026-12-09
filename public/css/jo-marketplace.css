@@ -366,3 +366,10 @@ body { background-color: var(--jo-bg); }
 .jo-items-toggle .bi { display: inline-block; transition: transform .2s; }
 .jo-items-toggle[aria-expanded="true"] .bi { transform: rotate(180deg); }
 .jo-items-row:hover > td { background: transparent; }
+
+.jo-pcb-form { position: sticky; top: 130px; }
+.jo-pcb-pic { width: 64px; height: 64px; flex: 0 0 64px; border-radius: .5rem; background: var(--bs-secondary-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.5rem; }
+.jo-pcb-pic img { width: 100%; height: 100%; object-fit: cover; }
+.jo-pcb-part { transition: border-color .15s ease; }
+.jo-pcb-part:hover { border-color: var(--jo-orange); }
+@media (max-width: 991.98px) { .jo-pcb-form { position: static; } }

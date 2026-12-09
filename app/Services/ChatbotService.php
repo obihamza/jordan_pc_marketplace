@@ -30,18 +30,21 @@ class ChatbotService
 
     protected function askGemini(string $message, array $history, ?User $user): string
     {
+        return $this->complete([
+            'systemInstruction' => ['parts' => [['text' => $this->systemPrompt($user)]]],
+            'contents' => $this->contents($message, $history),
+            'generationConfig' => ['maxOutputTokens' => 4096],
+        ]);
+    }
+
+    public function complete(array $payload): string
+    {
         $key = config('chatbot.api_key');
         if (! $key) {
             throw new \RuntimeException('CHATBOT_API_KEY is empty in .env (then run php artisan config:clear).');
         }
 
-        $payload = [
-            'systemInstruction' => ['parts' => [['text' => $this->systemPrompt($user)]]],
-            'contents' => $this->contents($message, $history),
-            'generationConfig' => ['maxOutputTokens' => 4096],
-        ];
-
-        if ($level = config('chatbot.thinking')) {
+        if (($level = config('chatbot.thinking')) && ! isset($payload['generationConfig']['thinkingConfig'])) {
             $payload['generationConfig']['thinkingConfig'] = ['thinkingLevel' => $level];
         }
 

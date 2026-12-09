@@ -13,6 +13,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PcBuilderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ReviewController;
@@ -37,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
     Route::get('/seller', [SellerDashboardController::class, 'index'])->name('seller.dashboard');
+
+    Route::post('/pc-builder/cart', [PcBuilderController::class, 'addToCart'])->name('pc-builder.cart');
 
     Route::get('/assistant', [ChatbotController::class, 'page'])->name('assistant');
 
@@ -78,3 +81,8 @@ Route::resource('sellers', SellerController::class)->only(['index', 'show']);
 Route::post('/chatbot/message', [ChatbotController::class, 'message'])
     ->middleware('throttle:20,1')
     ->name('chatbot.message');
+
+Route::get('/pc-builder', [PcBuilderController::class, 'index'])->name('pc-builder');
+Route::post('/pc-builder/generate', [PcBuilderController::class, 'generate'])
+    ->middleware('throttle:6,1')
+    ->name('pc-builder.generate');

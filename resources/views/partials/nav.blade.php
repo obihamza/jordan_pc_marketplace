@@ -87,6 +87,7 @@
                 <a class="jo-pill-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
                 <a class="jo-pill-link {{ request()->routeIs('products.*') && ! request('category_id') ? 'active' : '' }}" href="{{ route('products.index') }}">Products</a>
                 <a class="jo-pill-link {{ request()->routeIs('sellers.*') ? 'active' : '' }}" href="{{ route('sellers.index') }}">Sellers</a>
+                <a class="jo-pill-link {{ request()->routeIs('pc-builder') ? 'active' : '' }}" href="{{ route('pc-builder') }}"><i class="bi bi-cpu" aria-hidden="true"></i> PC Builder</a>
 
                 @if($navCategories->isNotEmpty())
                     <span class="jo-pill-sep" aria-hidden="true"></span>

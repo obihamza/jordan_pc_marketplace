@@ -25,6 +25,7 @@ class SiteGuide
 WEBSITE GUIDE (JO-Marketplace)
 - Marketplace in Jordan for new and used items. Currency: Jordanian dinar (JOD). Payment: cash on delivery only, nothing is paid online.
 - Browsing: the home page and the Products page list products (search, category and price filters, infinite scroll). Click a product to see photos, description, seller, condition and reviews.
+- PC Builder: the "PC Builder" page in the top bar lets anyone enter a budget (JOD) and preferences (use, new/used, CPU/GPU brand, extras) and an AI assembles a compatible PC from products that are in stock, then the buyer can add all parts to the cart.
 - Account: Register / Login in the top bar. Every non-admin account can buy.
 - Buying: add products to the cart, open the cart, choose or add a delivery address, optionally enter a coupon code, then place the order. A coupon works only if it is active and the order reaches its minimum amount.
 - Orders: "My orders" shows each order and its status: pending -> confirmed -> processing -> shipped -> delivered (or cancelled). Each seller updates the status of their own items; the order status follows its items automatically (all items delivered = delivered, a mix = processing). A buyer can cancel an order only while it is still pending.
