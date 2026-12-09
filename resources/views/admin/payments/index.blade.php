@@ -4,5 +4,5 @@
 
 @section('content')
 @include('partials.page-header', ['title' => 'Payments'])
-@include('partials.payments-table', ['payments' => $payments, 'canUpdate' => true])
+@include('partials.payments-table', ['payments' => $payments])
 @endsection

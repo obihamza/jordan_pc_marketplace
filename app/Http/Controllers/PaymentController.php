@@ -49,11 +49,10 @@ class PaymentController extends Controller
     {
         $me = auth()->user();
 
-        if (! $me->isAdmin()) {
-            abort(403);
-        }
+        abort_unless($me->isSeller(), 403);
 
-        $payment = Payment::findOrFail($payment->id);
+        $payment = Payment::whereHas('order.items', fn ($q) => $q->where('seller_id', $me->id))
+            ->findOrFail($payment->id);
 
         $validated = $request->validate([
             'payment_status' => 'required|in:pending,authorized,paid,failed,refunded',
@@ -62,6 +61,6 @@ class PaymentController extends Controller
         $payment->update($validated);
 
         return redirect()->route('payments.index')
-            ->with('success', 'Payment updated successfully!');
+            ->with('success', 'Payment status updated.');
     }
 }
