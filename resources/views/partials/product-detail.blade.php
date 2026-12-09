@@ -158,7 +158,7 @@
     <div class="card mb-2">
         <div class="card-body py-2">
             <div class="d-flex justify-content-between">
-                <strong>{{ $review->user?->name }}</strong>
+                <strong>{{ $review->user?->displayName() }}</strong>
                 <span class="text-warning">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
             </div>
             <div style="white-space: pre-line;">{{ $review->comment }}</div>

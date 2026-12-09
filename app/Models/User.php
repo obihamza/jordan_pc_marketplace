@@ -36,6 +36,15 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            if (! $user->isForceDeleting()) {
+                $user->seller?->removeProductsFromStore();
+            }
+        });
+    }
+
     public function displayName(): string
     {
         return $this->name.($this->trashed() ? ' (deleted account)' : '');

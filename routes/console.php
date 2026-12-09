@@ -83,3 +83,15 @@ Artisan::command('orders:sync-status', function () {
 
     $this->info("Done. {$fixed} order(s) updated to match their items.");
 })->purpose('Make every order status match the status of its items');
+
+Artisan::command('products:purge-orphans', function () {
+    $removed = 0;
+
+    \App\Models\Seller::withTrashed()->with(['user' => fn ($q) => $q->withTrashed()])->each(function ($seller) use (&$removed) {
+        if ($seller->trashed() || $seller->user?->trashed()) {
+            $removed += $seller->removeProductsFromStore();
+        }
+    });
+
+    $this->info("Done. {$removed} product(s) of deleted sellers were removed from the store.");
+})->purpose('Remove the products of deleted sellers and deleted users from the store');

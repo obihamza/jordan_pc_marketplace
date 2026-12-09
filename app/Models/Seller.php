@@ -35,6 +35,33 @@ class Seller extends Model
         return ['reviewed_at' => 'datetime'];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Seller $seller) {
+            if (! $seller->isForceDeleting()) {
+                $seller->removeProductsFromStore();
+            }
+        });
+    }
+
+    public function removeProductsFromStore(): int
+    {
+        $ids = Product::where('seller_id', $this->user_id)->pluck('id');
+
+        if ($ids->isEmpty()) {
+            return 0;
+        }
+
+        $cartIds = CartItem::whereIn('product_id', $ids)->pluck('cart_id')->unique();
+
+        CartItem::whereIn('product_id', $ids)->delete();
+        Product::whereIn('id', $ids)->delete();
+
+        Cart::whereIn('id', $cartIds)->get()->each->recalculateTotal();
+
+        return $ids->count();
+    }
+
     public function scopeApproved(Builder $query): Builder
     {
         return $query->where('verification_status', 'approved');
