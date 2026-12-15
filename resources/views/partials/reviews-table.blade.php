@@ -9,7 +9,7 @@
                     <th>Comment</th>
                     @if($showStatus ?? false)<th>Status</th>@endif
                     <th>Date</th>
-                    <th class="text-end">Actions</th>
+                    @if($showActions ?? true)<th class="text-end">Actions</th>@endif
                 </tr>
             </thead>
             <tbody>
@@ -31,6 +31,7 @@
                         <td style="max-width: 360px;">{{ \Illuminate\Support\Str::limit($review->comment, 120) }}</td>
                         @if($showStatus ?? false)<td>@include('partials.status-badge', ['status' => $review->status])</td>@endif
                         <td>{{ $review->created_at?->format('Y-m-d') }}</td>
+                        @if($showActions ?? true)
                         <td class="text-end text-nowrap">
                             @if($isAdmin)
                                 @include('partials.review-moderation-buttons', ['review' => $review])
@@ -42,9 +43,10 @@
                                 @include('partials.delete-button', ['icon' => true, 'action' => route('reviews.destroy', $review)])
                             @endif
                         </td>
+                        @endif
                     </tr>
                 @empty
-                    <tr><td colspan="{{ 6 + (($showUser ?? false) ? 1 : 0) + (($showStatus ?? false) ? 1 : 0) - 1 }}" class="text-center text-muted py-4">No reviews found.</td></tr>
+                    <tr><td colspan="{{ 5 + (($showActions ?? true) ? 1 : 0) + (($showUser ?? false) ? 1 : 0) + (($showStatus ?? false) ? 1 : 0) }}" class="text-center text-muted py-4">No reviews found.</td></tr>
                 @endforelse
             </tbody>
         </table>
