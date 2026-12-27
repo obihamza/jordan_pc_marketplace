@@ -13,7 +13,7 @@
 
 @php
     $cards = [
-        ['Revenue (JOD)', number_format($stats['revenue'], 2), 'Cancelled items excluded', 'JD'],
+        ['Revenue (JOD)', number_format($stats['revenue'], 2), 'Cancelled items excluded', ''],
         ['Items sold', $stats['items_sold'], 'In '.$stats['orders'].' '.Str::plural('order', $stats['orders']), '#'],
         ['To prepare', $stats['to_process'], 'Pending, confirmed or processing', '!'],
         ['Products', $stats['products'], $stats['available'].' available', 'P'],
@@ -31,7 +31,9 @@
                         <div class="jo-stat-value">{{ $value }}</div>
                         <div class="small text-muted">{{ $hint }}</div>
                     </div>
-                    <div class="jo-stat-icon" aria-hidden="true">{{ $icon }}</div>
+                    @if($icon !== '')
+                        <div class="jo-stat-icon" aria-hidden="true">{{ $icon }}</div>
+                    @endif
                 </div>
             </div>
         </div>

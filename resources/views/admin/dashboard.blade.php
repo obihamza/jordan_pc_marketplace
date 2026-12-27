@@ -134,7 +134,7 @@
 
             return get(api.stats).then(function (s) {
                 var cards = [
-                    ['Revenue (JOD)', money(s.revenue), 'Excludes cancelled orders', 'JD'],
+                    ['Revenue (JOD)', money(s.revenue), 'Excludes cancelled orders', ''],
                     ['Orders', s.orders, s.pending_orders + ' pending', '#'],
                     ['Products', s.products, s.low_stock + ' low on stock', 'P'],
                     ['Buyers & sellers', s.users, s.sellers + ' approved sellers', 'U'],
@@ -153,9 +153,12 @@
                     text.appendChild(el('div', 'jo-stat-label', c[0]));
                     text.appendChild(el('div', 'jo-stat-value', c[1]));
                     text.appendChild(el('div', 'small text-muted', c[2]));
-                    var icon = el('div', 'jo-stat-icon', c[3]);
-                    icon.setAttribute('aria-hidden', 'true');
-                    body.appendChild(text); body.appendChild(icon); card.appendChild(body); col.appendChild(card); box.appendChild(col);
+                    body.appendChild(text);
+                    if (c[3]) {
+                        var icon = el('div', 'jo-stat-icon', c[3]);
+                        icon.setAttribute('aria-hidden', 'true');
+                        body.appendChild(icon);
+                    } card.appendChild(body); col.appendChild(card); box.appendChild(col);
                 });
             }).catch(function () { failed(box, loadStats); });
         }
