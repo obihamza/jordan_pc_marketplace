@@ -9,6 +9,46 @@
     <a href="{{ route('users.deleted') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-x"></i> Deleted users</a>
 </div>
 
+<form method="GET" action="{{ route('users.index') }}" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label small mb-1">Search</label>
+            <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Name, email or phone">
+        </div>
+        <div class="col-lg-2 col-md-6">
+            <label class="form-label small mb-1">Role</label>
+            <select name="role" class="form-select">
+                <option value="">All roles</option>
+                @foreach(['admin' => 'Admin', 'seller' => 'Seller', 'buyer' => 'Buyer'] as $v => $l)
+                    <option value="{{ $v }}" @selected(request('role') === $v)>{{ $l }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4">
+            <label class="form-label small mb-1">Joined from</label>
+            <input type="date" name="from" value="{{ request('from') }}" class="form-control">
+        </div>
+        <div class="col-lg-2 col-md-4">
+            <label class="form-label small mb-1">Joined to</label>
+            <input type="date" name="to" value="{{ request('to') }}" class="form-control">
+        </div>
+        <div class="col-lg-2 col-md-4">
+            <label class="form-label small mb-1">Sort by</label>
+            <select name="sort" class="form-select">
+                <option value="newest" @selected(request('sort', 'newest') === 'newest')>Newest</option>
+                <option value="oldest" @selected(request('sort') === 'oldest')>Oldest</option>
+                <option value="name" @selected(request('sort') === 'name')>Name A–Z</option>
+            </select>
+        </div>
+        <div class="col-lg-1 col-12 d-flex gap-2">
+            <button class="btn btn-primary flex-fill" title="Apply"><i class="bi bi-funnel"></i></button>
+            @if(request()->hasAny(['q','role','from','to','sort']))
+                <a href="{{ route('users.index') }}" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
+            @endif
+        </div>
+    </div>
+</form>
+
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">

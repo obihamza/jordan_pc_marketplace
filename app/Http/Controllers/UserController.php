@@ -14,9 +14,28 @@ class UserController extends Controller
         $me = auth()->user();
 
         if ($me->isAdmin()) {
+            $search = trim((string) request('q'));
+            $role   = request('role');
+            $sort   = request('sort', 'newest');
+
             $users = User::with('seller')
-                ->latest()
-                ->paginate(15);
+                ->when($search !== '', function ($q) use ($search) {
+                    $q->where(function ($w) use ($search) {
+                        $w->where('name', 'like', "%{$search}%")
+                          ->orWhere('email', 'like', "%{$search}%")
+                          ->orWhere('phone', 'like', "%{$search}%");
+                    });
+                })
+                ->when($role === 'admin', fn ($q) => $q->where('is_admin', true))
+                ->when($role === 'seller', fn ($q) => $q->where('is_admin', false)->whereHas('seller'))
+                ->when($role === 'buyer', fn ($q) => $q->where('is_admin', false)->whereDoesntHave('seller'))
+                ->when($from = request('from'), fn ($q) => $q->whereDate('created_at', '>=', $from))
+                ->when($to = request('to'), fn ($q) => $q->whereDate('created_at', '<=', $to))
+                ->when($sort === 'oldest', fn ($q) => $q->oldest(), fn ($q) => $sort === 'name'
+                    ? $q->orderBy('name')
+                    : $q->latest())
+                ->paginate(15)
+                ->withQueryString();
 
             return view('admin.users.index', compact('users'));
         }
