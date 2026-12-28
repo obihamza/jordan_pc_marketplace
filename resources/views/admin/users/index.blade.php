@@ -11,7 +11,7 @@
 
 <form method="GET" action="{{ route('users.index') }}" class="card card-body mb-3">
     <div class="row g-2 align-items-end">
-        <div class="col-lg-3 col-md-6">
+        <div class="col-lg col-md-6">
             <label class="form-label small mb-1">Search</label>
             <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Name, email or phone">
         </div>
@@ -40,8 +40,8 @@
                 <option value="name" @selected(request('sort') === 'name')>Name A–Z</option>
             </select>
         </div>
-        <div class="col-lg-1 col-12 d-flex gap-2">
-            <button class="btn btn-primary flex-fill" title="Apply"><i class="bi bi-funnel"></i></button>
+        <div class="col-lg-auto col-12 d-flex gap-2">
+            <button class="btn btn-primary" title="Apply"><i class="bi bi-funnel"></i></button>
             @if(request()->hasAny(['q','role','from','to','sort']))
                 <a href="{{ route('users.index') }}" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
             @endif
