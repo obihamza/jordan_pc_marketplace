@@ -23,6 +23,32 @@
             body.innerHTML = '';
             addMessage('assistant', o.greeting);
             history.forEach(function (m) { addMessage(m.role, m.content); });
+            if (!history.length) { showSuggestions(); }
+        }
+
+        function hideSuggestions() {
+            var old = body.querySelector('.jo-chat-suggest');
+            if (old) { old.remove(); }
+        }
+
+        // Suggested questions live inside the conversation, right under the greeting.
+        function showSuggestions() {
+            hideSuggestions();
+            if (!o.suggestions || !o.suggestions.length) { return; }
+            var box = document.createElement('div');
+            box.className = 'jo-chat-suggest';
+            var label = document.createElement('div');
+            label.className = 'jo-chat-suggest-label';
+            label.textContent = 'Choose a question or type your own:';
+            box.appendChild(label);
+            o.suggestions.forEach(function (q) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'jo-chat-suggest-btn'; b.textContent = q;
+                b.addEventListener('click', function () { send(q); });
+                box.appendChild(b);
+            });
+            body.appendChild(box);
+            scroll();
         }
 
         function reveal(el, full, done) {
@@ -40,6 +66,7 @@
             if (!text || busy) { return; }
             busy = true;
 
+            hideSuggestions();
             addMessage('user', text);
             var context = history.slice(-o.maxHistory);
             history.push({ role: 'user', content: text });
@@ -68,15 +95,6 @@
                 addMessage('assistant', "I'm sorry, I couldn't reach the assistant right now. Please check your connection and try again.");
                 history.pop();
                 busy = false;
-            });
-        }
-
-        if (chips) {
-            (o.suggestions || []).forEach(function (q) {
-                var b = document.createElement('button');
-                b.type = 'button'; b.className = 'jo-chat-chip'; b.textContent = q;
-                b.addEventListener('click', function () { send(q); });
-                chips.appendChild(b);
             });
         }
 
